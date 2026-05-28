@@ -4,13 +4,14 @@ public class EnrollmentService
     {
         // Guard clauses
         if (student is null)
-        throw new ArgumentNullException(nameof(student));
+            throw new ArgumentNullException(nameof(student));
 
         if (course is null)
-        throw new ArgumentNullException(nameof(course));
+            throw new ArgumentNullException(nameof(course));
 
+        // Custom exception
         if (course.EnrollmentCount >= course.Capacity)
-        throw new InvalidOperationException("Course is full.");
+            throw new CapacityReachedException(course.Code);
 
         // GPA classification
         string standing = student.GPA switch
@@ -27,5 +28,15 @@ public class EnrollmentService
             course.Code,
             DateTime.UtcNow
         );
+    }
+
+    // Optional delegate/lambda extension
+    public Action<Student>? Listener { get; set; }
+
+    public void FinalizeEnrollment(Student s)
+    {
+        Console.WriteLine("Persisting to database...");
+
+        Listener?.Invoke(s);
     }
 }

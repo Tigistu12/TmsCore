@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 
 // null safety
 string regionLegacy = null!;
@@ -17,7 +18,7 @@ Console.WriteLine("\n=============");
 Console.WriteLine("Exercise 1 - null Safety");
 Console.WriteLine("=================");
 
-// Nullable bariable
+// Nullable variable
 string? region = null;
 
 // Null conditional operator
@@ -50,10 +51,9 @@ Console.WriteLine($"Grant: {grantAmount:F2}");
 Console.WriteLine($"Enrolled: {enrolledAt:yyyy-MM-dd}");
 Console.WriteLine($"Campus: {campusRegion ?? "Not assigned"}");
 
-
-// exercise 2 primitive types and Financial Precision
- Console.WriteLine("\n=============");
- Console.WriteLine("Exercise 2 - Primitive Types ");
+// Exercise 2 - Primitive Types and Financial Precision
+Console.WriteLine("\n=============");
+Console.WriteLine("Exercise 2 - Primitive Types");
 Console.WriteLine("=================");
 
 // Legacy double implementation
@@ -62,16 +62,16 @@ double totalAllocationDouble = grantPerStudentDouble * 100_000;
 
 Console.WriteLine($"Total allocated (double): {totalAllocationDouble:R}");
 
-//Fixed decimal implementation
+// Fixed decimal implementation
 decimal grantPerStudent = 1999.99m;
 decimal totalAllocation = grantPerStudent * 100_000m;
 
 Console.WriteLine($"Total allocated (decimal): {totalAllocation}");
 Console.WriteLine($"Total allocated (formatted): {totalAllocation:F2}");
 
-// Exercise 3 Records and Encapsulatoin
+// Exercise 3 - Records and Encapsulation
 Console.WriteLine("\n=============");
-Console.WriteLine("Exercisev 3 - Enrollment Record");
+Console.WriteLine("Exercise 3 - Enrollment Record");
 Console.WriteLine("=================");
 
 var enrollment = new EnrollmentRecord(
@@ -81,13 +81,14 @@ var enrollment = new EnrollmentRecord(
 );
 
 Console.WriteLine(enrollment);
-//upcoming this line to test compiler protection
+
 // enrollment.CourseCode = "HACKED";
 
 var corrected = enrollment with
 {
     CourseCode = "CS-402"
 };
+
 Console.WriteLine(corrected);
 
 var duplicate = new EnrollmentRecord(
@@ -95,11 +96,12 @@ var duplicate = new EnrollmentRecord(
     "CS-401",
     enrollment.EnrolledAt
 );
+
 Console.WriteLine($"Same data? {enrollment == duplicate}");
 
 // Course validation
 Console.WriteLine("\n===============");
-Console.WriteLine("Exercise 3 part 2- course");
+Console.WriteLine("Exercise 3 part 2 - Course");
 Console.WriteLine("=================");
 
 var course = new Course
@@ -108,7 +110,9 @@ var course = new Course
     Title = "Advanced C#",
     Capacity = 30
 };
+
 Console.WriteLine($"Course: {course.Title} (Capacity: {course.Capacity})");
+
 try
 {
     course.Capacity = -5;
@@ -127,7 +131,7 @@ catch (ArgumentException ex)
     Console.WriteLine($"Caught: {ex.Message}");
 }
 
-// part 3 - Student Model
+// Part 3 - Student Model
 Console.WriteLine("\n=============");
 Console.WriteLine("Exercise 3 part 3 - Student");
 Console.WriteLine("=================");
@@ -139,16 +143,18 @@ var s = new Student
     Age = 20,
     GPA = 3.8m
 };
+
 Console.WriteLine($"Student: {s.Name}, GPA: {s.GPA}");
 
-// Excerise 3B - Interface Contracts
+// Exercise 3B - Interface Contracts
 Console.WriteLine("\n=============");
-Console.WriteLine("Exercise 3 part B - Interface Contracts");
+Console.WriteLine("Exercise 3B - Interface Contracts");
 Console.WriteLine("=================");
 
 void PrintGradeReport(IEnumerable<IGradable> assessments)
 {
-    Console.WriteLine("--- Grade Repot --");
+    Console.WriteLine("--- Grade Report ---");
+
     foreach (var item in assessments)
     {
         Console.WriteLine($"{item.Title}: {item.CalculateGrade():F2}%");
@@ -156,23 +162,158 @@ void PrintGradeReport(IEnumerable<IGradable> assessments)
 }
 
 IGradable[] cohortAssessments =
- [
-  new Quiz
-  {
-     Title = "C# Basics",
-     CorrectAnswers = 18,
-     TotalQuestions = 20 
-  } ,
-  new LabAssignment
-  {
-      Title = "Registration API",
-      FunctionalityScore = 90m,
-      CodeQualityScore = 85m
-  }
+[
+    new Quiz
+    {
+        Title = "C# Basics",
+        CorrectAnswers = 18,
+        TotalQuestions = 20
+    },
+
+    new LabAssignment
+    {
+        Title = "Registration API",
+        FunctionalityScore = 90m,
+        CodeQualityScore = 85m
+    }
 ];
 
 PrintGradeReport(cohortAssessments);
 
 Console.WriteLine("\n==============");
 Console.WriteLine("Session 1 complete");
+Console.WriteLine("=================");
+
+
+// ======================================================
+// SESSION 2
+// ======================================================
+
+Console.WriteLine("\n==============");
+Console.WriteLine("Session 2");
+Console.WriteLine("=================");
+
+var service = new EnrollmentService();
+
+// Test 1
+var validStudent = new Student
+{
+    Id = "S1",
+    Name = "Abeba",
+    Age = 20,
+    GPA = 3.8m
+};
+
+var validCourse = new Course
+{
+    Code = "CS-401",
+    Title = "Advanced C#",
+    Capacity = 30
+};
+
+var result = service.ProcessRegistration(validStudent, validCourse);
+
+Console.WriteLine($"Enrolled: {result.StudentId} in {result.CourseCode}");
+
+// Test 2
+try
+{
+    service.ProcessRegistration(null, validCourse);
+}
+catch (ArgumentNullException ex)
+{
+    Console.WriteLine($"Guard caught: {ex.ParamName}");
+}
+
+// Test 3
+var fullCourse = new Course
+{
+    Code = "CS-402",
+    Title = "Full Course",
+    Capacity = 1
+};
+
+fullCourse.EnrollmentCount = 1;
+
+try
+{
+    service.ProcessRegistration(validStudent, fullCourse);
+}
+catch (InvalidOperationException ex)
+{
+    Console.WriteLine($"Business rule: {ex.Message}");
+}
+
+
+// ======================================================
+// LINQ SECTION
+// ======================================================
+
+List<Student> students =
+[
+    new Student { Id = "S1", Name = "Abeba", Age = 22, GPA = 3.8m },
+    new Student { Id = "S2", Name = "Kidane", Age = 21, GPA = 2.4m },
+    new Student { Id = "S3", Name = "Dawit", Age = 20, GPA = 3.1m },
+    new Student { Id = "S4", Name = "Sara", Age = 23, GPA = 3.9m },
+    new Student { Id = "S5", Name = "Frehiwot", Age = 19, GPA = 2.0m },
+    new Student { Id = "S6", Name = "Yonas", Age = 24, GPA = 3.5m },
+    new Student { Id = "S7", Name = "Meron", Age = 22, GPA = 1.8m },
+    new Student { Id = "S8", Name = "Tesfaye", Age = 21, GPA = 2.9m }
+];
+
+// Honors leaderboard
+var leaderboard = students
+    .Where(s => s.GPA >= 3.5m)
+    .OrderByDescending(s => s.GPA)
+    .Select(s => s.Name)
+    .ToList();
+
+Console.WriteLine($"\nFound {leaderboard.Count} Honors Students:");
+
+foreach (var name in leaderboard)
+{
+    Console.WriteLine($"- {name}");
+}
+
+// Average GPA
+decimal averageGpa = students.Average(s => s.GPA);
+
+Console.WriteLine($"\nClass Average GPA: {averageGpa:F2}");
+
+// Group by standing
+var standingGroups = students.GroupBy(s => s.GPA switch
+{
+    >= 3.5m => "Honors",
+    >= 2.5m => "Good Standing",
+    >= 2.0m => "Probation",
+    _ => "Academic Warning"
+});
+
+Console.WriteLine("\n--- Academic Standing Report ---");
+
+foreach (var group in standingGroups)
+{
+    Console.WriteLine($"\n{group.Key} ({group.Count()}):");
+
+    foreach (var student in group)
+    {
+        Console.WriteLine($"{student.Name} GPA: {student.GPA}");
+    }
+}
+
+// Spread operator
+string[] backendCourses = ["C#", "ASP.NET Core"];
+string[] frontendCourses = ["TypeScript", "Angular"];
+
+string[] allCourses =
+[
+    ..backendCourses,
+    ..frontendCourses,
+    "Capstone"
+];
+
+Console.WriteLine($"\nFull curriculum: {string.Join(", ", allCourses)}");
+
+Console.WriteLine("\n==============");
+Console.WriteLine("Session 2 complete");
 Console.WriteLine("=================");

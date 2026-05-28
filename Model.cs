@@ -1,116 +1,108 @@
 using System;
 
-// Excerise 3 - Immutable Enrollment Record
-
 public record EnrollmentRecord(
-    string studentId,
+    string StudentId,
     string CourseCode,
     DateTime EnrolledAt
 );
 
-// Exercise 3 part 2 course class
 public class Course
 {
-    public required string Code {get; init;}
+    public required string Code { get; init; }
 
     public required string Title
     {
         get;
-        set  => field = !string.IsNullOrWhiteSpace(value)
-        ? value
-        : throw new ArgumentException(
-            "Title cannot be empty or whitespace",
-            nameof(value)
-        );
+        set => field = !string.IsNullOrWhiteSpace(value)
+            ? value
+            : throw new ArgumentException(
+                "Title cannot be empty or whitespace",
+                nameof(value)
+            );
     }
 
-public int Capacity
+    public int Capacity
     {
         get;
-        set => field = value >0
-        ? value
-        : throw new ArgumentOutOfRangeException(
-            nameof(value),
-            "System constraint: Capacity must be greater than zero."
-        );
+        set => field = value > 0
+            ? value
+            : throw new ArgumentOutOfRangeException(
+                nameof(value),
+                "System constraint: Capacity must be greater than zero."
+            );
     }
 
-    public int EnrollmentCount{get; set;}
+    public int EnrollmentCount { get; set; }
 }
-    // Exercise 3 part 3 - Student Class
-    
-    public class Student
-    {
-        public required string Id{get; init;}
-        public required string Name
-        {
-            get;
 
-            set => field = !string.IsNullOrWhiteSpace(value)
+public class Student
+{
+    public required string Id { get; init; }
+
+    public required string Name
+    {
+        get;
+        set => field = !string.IsNullOrWhiteSpace(value)
             ? value
             : throw new ArgumentException(
                 "Name cannot be empty or whitespace",
                 nameof(value)
             );
-        }
+    }
 
-        public int Age
-        {
-            get;
-            set => field = value is >= 16 and <= 100
+    public int Age
+    {
+        get;
+        set => field = value is >= 16 and <= 100
             ? value
             : throw new ArgumentOutOfRangeException(
                 nameof(value),
                 "Age must be between 16 and 100"
             );
-        }
-        
-        public decimal GPA
-        {
-            get;
-            set => field = value is >= 0.0m and <= 4.0m
+    }
+
+    public decimal GPA
+    {
+        get;
+        set => field = value is >= 0.0m and <= 4.0m
             ? value
             : throw new ArgumentOutOfRangeException(
                 nameof(value),
                 "GPA must be between 0.0 and 4.0"
             );
-        }
     }
+}
 
-    // Exercise 3B - Interface Contract
-    public interface IGradable
+public interface IGradable
+{
+    string Title { get; }
+    decimal CalculateGrade();
+}
+
+public class Quiz : IGradable
+{
+    public required string Title { get; init; }
+    public required int CorrectAnswers { get; init; }
+    public required int TotalQuestions { get; init; }
+
+    public decimal CalculateGrade()
     {
-        string Title {get;}
-        decimal CalculateGrade();
-    }
-
-    // Quiz implementation
-    public class Quiz : IGradable
-    {
-        public required string Title {get; init;}
-        public required int CorrectAnswers {get; init;}
-        public required int TotalQuestions {get; init;}
-
-        public decimal CalculateGrade()
-        {
-            if (TotalQuestions == 0)
+        if (TotalQuestions == 0)
             return 0m;
 
-            return (decimal)CorrectAnswers / TotalQuestions * 100m;
-        }
+        return (decimal)CorrectAnswers / TotalQuestions * 100m;
     }
+}
 
-    // LabAssignment Implementation
+public class LabAssignment : IGradable
+{
+    public required string Title { get; init; }
+    public required decimal FunctionalityScore { get; init; }
+    public required decimal CodeQualityScore { get; init; }
 
-    public class LabAssignment : IGradable
+    public decimal CalculateGrade()
     {
-        public required string Title {get; init;}
-        public required decimal FunctionalityScore {get; init;}
-        public required decimal CodeQualityScore {get; init;}
-
-        public decimal CalculateGrade()
-        {
-            return (FunctionalityScore * 0.7m)
-            + (CodeQualityScore * 0.3m);
-        }
+        return (FunctionalityScore * 0.7m)
+             + (CodeQualityScore * 0.3m);
     }
+}
